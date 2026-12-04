@@ -1,22 +1,21 @@
 import { createContext, useState, useEffect } from 'react'
 import { useUser } from '../hooks/useUser'
 import { loadProfileAsync, editProfileAsync } from '../services/profileService'
-import { getGroupsForUserAsync } from '../services/groupsService'
+import { getGroupsDataAsync } from '../services/groupsService'
 import { getProfilesDataAsync } from '../services/storageService'
 
 // @ts-ignore
 export const ProfileContext = createContext()
 
 /**
- * Component provider for ProfileContext, enables useProfile() hook.
+ * - Component provider for ProfileContext, enables useProfile() hook
  * @param {Object} props
  * @param {import('react').JSX.Element} props.children
  */
 export function ProfileProvider({ children }) {
   const [profile, setProfile] = useState({})
-  const [groups, setGroups] = useState([])
+  const [groupsData, setGroupsData] = useState({})
   const [profilesData, setProfilesData] = useState({})
-
   const { user } = useUser()
 
   async function editProfile(data) {
@@ -36,40 +35,54 @@ export function ProfileProvider({ children }) {
    * @param {string[]} [uids] 
    */
   async function handleProfilesData(uids) {
-    const refreshedData = await getProfilesDataAsync(uids)
-    setProfilesData(refreshedData)
+    console.log("\x1b[36m" + "## ProfileContext - handleProfilesData uids: " + "\x1b[0m", uids)
+    const refreshedProfilesData = await getProfilesDataAsync(uids)
+    setProfilesData(refreshedProfilesData)
+  }
+  /**
+   * - Handles groupsData, reads, updates for given id array
+   * @param {string[]} [ids]
+   */
+  async function handleGroupsData(ids) {
+    console.log("\x1b[36m" + "## ProfileContext - handleGroupsData ids: " + "\x1b[0m", ids)
+    const refreshedGroupData = await getGroupsDataAsync(ids)
+    setGroupsData(refreshedGroupData)
   }
 
-  /**
-   * - Initial group preview data loading and refreshing for user
-   */
-  async function loadGroups() {
-    const data = await getGroupsForUserAsync(user.uid)
-    // add some exception handling for errors and data === []
-    // @ts-ignore
-    setGroups(data)
-  }
   /**
    * - Loads profile whenever the user changes (logs in or out)
    */
   async function loadProfile() {
+    console.log("\x1b[36m" + "## ProfileContext - loadProfile" + "\x1b[0m")
     const data = await loadProfileAsync(user.uid)
     // add exception handling for data == {} and errors
     setProfile(data)
   }
+
+  /**
+   * - Formats groupsData to GroupPreviewData[], use with ConversationList
+   * @returns {import('../services/groupsService').GroupPreviewData[]}
+   */
+  function formatGroupsDataForConversationList() {
+    return Object.entries(groupsData).map((groupData) => ({
+      id: groupData[0],
+      name: groupData[1].name,
+      avatar: groupData[1]?.avatar ?? null,
+      lastActivity: groupData[1].lastActivity
+    }))
+  }
+
   useEffect(() => {
     if (!!user) {
       loadProfile()
-      loadGroups()
+      handleGroupsData()
       handleProfilesData()
     } else {
       setProfile({})
-      setGroups([])
     }
   }, [user])
-
   return (
-    <ProfileContext.Provider value={{ profile, editProfile, groups, loadGroups, profilesData, handleProfilesData }}>
+    <ProfileContext.Provider value={{ profile, editProfile, groupsData, handleGroupsData, profilesData, handleProfilesData, formatGroupsDataForConversationList }}>
       {children}
     </ProfileContext.Provider>
   )

@@ -10,12 +10,12 @@ import ThemedView from '../../../components/ThemedView'
 import ConversationList from '../../../components/conversations/ConversationList'
 
 const Groups = () => {
-  const { profile, groups, loadGroups, profilesData } = useProfile()
+  const { profile, handleGroupsData, profilesData, formatGroupsDataForConversationList } = useProfile()
 
   // Runs function every time screen comes to focus.
   useFocusEffect(
     useCallback(() => {
-      loadGroups()
+      handleGroupsData(profile.groupIds)
     }, [])
   )
 
@@ -38,7 +38,7 @@ const Groups = () => {
       <Spacer/>
 
       <ConversationList
-        data={groups}
+        data={formatGroupsDataForConversationList()}
         onItemPress={(item) => router.push(`/(dashboard)/groups/${item.id}`)}
         type="group"
         profiles={profilesData}

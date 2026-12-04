@@ -6,7 +6,7 @@ import { collection, query, orderBy, getDocs, serverTimestamp, writeBatch, doc }
  * @property {string} id
  * @property {string} text
  * @property {string} senderId
- * @property {import("firebase/firestore").Timestamp} createdAt
+ * @property {Date} createdAt
  */
 
 /**
@@ -24,7 +24,7 @@ export async function getMessagesForGroupAsync(groupId) {
       id: doc.id,
       text: doc.data().text,
       senderId: doc.data().senderId,
-      createdAt: doc.data().createdAt,
+      createdAt: doc.data().createdAt.toDate(),
       ...doc.data()
     }))
   } catch (error) {

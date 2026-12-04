@@ -10,16 +10,19 @@ import { useColorScheme } from 'nativewind'
  * @param {Object} props 
  * @param {import('react').Dispatch<import('react').SetStateAction<string>>} props.setMessage
  * @param {string} props.message
- * @param {() => void} props.onSendMessage
+ * @param {() => Promise<boolean>} props.onSendMessage
  */
-const MessageComposer = ({
-  setMessage,
-  message,
-  onSendMessage
-}) => {
+const MessageComposer = ({ setMessage, message, onSendMessage }) => {
+  const initialHeight = 46
+  const [messageInputHeight, setMessageInputHeight] = useState(initialHeight)
+
   const { colorScheme } = useColorScheme()
   const theme = Colors[colorScheme ?? "light"]
-  const [messageInputHeight, setMessageInputHeight] = useState(46)
+
+  const handleSendInternal = async () => {
+    const success = await onSendMessage()
+    if (success) setMessageInputHeight(initialHeight)
+  }
   
   return (
     <View
@@ -37,7 +40,7 @@ const MessageComposer = ({
         style={{ height: messageInputHeight }}
         onContentSizeChange={(e) => {
           const contentHeight = e.nativeEvent.contentSize.height
-          setMessageInputHeight(Math.min(184, Math.max(46, contentHeight)))
+          setMessageInputHeight(Math.min(184, Math.max(initialHeight, contentHeight)))
         }}
       />
       <Pressable
@@ -46,7 +49,8 @@ const MessageComposer = ({
           rounded-full bg-lightIcon dark:bg-darkIcon
           mr-2 size-11 justify-center items-center
         "
-        onPress={onSendMessage}
+        onPress={handleSendInternal}
+        disabled={message.length === 0 || message.trim().length === 0}
       >
         <Ionicons
           name="send"

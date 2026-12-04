@@ -1,6 +1,6 @@
 import { FlatList, View } from 'react-native'
 import ThemedText from '../ThemedText'
-import { formatTimestampForMessages } from '../../utils/formatter'
+import { formatDateForMessages } from '../../utils/formatter'
 import { useUser } from '../../hooks/useUser'
 
 /**
@@ -28,9 +28,12 @@ const MessageFeed = ({ messages, className = "" }) => {
             <ThemedText
               className={`
                 ${me ? "bg-primaryAccent" : "bg-lightSurface dark:bg-darkSurface"} text-lg
-                px-3 py-1 rounded-full
-            `}>{item.text}</ThemedText>
-            <ThemedText className="mx-1 mt-[3px]" variant="small">{formatTimestampForMessages(item.createdAt)}</ThemedText>
+                px-3 py-1 rounded-3xl
+              `}
+            >
+              {item.text}
+            </ThemedText>
+            <ThemedText className="mx-1 mt-[3px]" variant="small">{formatDateForMessages(item.createdAt)}</ThemedText>
           </View>
         )
       }}

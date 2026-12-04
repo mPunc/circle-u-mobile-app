@@ -1,9 +1,8 @@
-import { useLocalSearchParams, router } from 'expo-router'
-import { useState, useEffect } from 'react'
-import { getGroupByIdAsync } from '../../../services/groupsService'
+import { useLocalSearchParams, useFocusEffect } from 'expo-router'
 import useAddMembers from '../../../hooks/useAddMembers'
 import useMessaging from '../../../hooks/useMessaging'
 import { useProfile } from '../../../hooks/useProfile'
+import { useCallback } from 'react'
 
 import Ionicons from '@react-native-vector-icons/ionicons'
 import { Colors } from '../../../constants/Colors'
@@ -22,26 +21,26 @@ import MessageFeed from '../../../components/conversations/MessageFeed'
 
 const GroupWithId = () => {
   const { id: groupId } = useLocalSearchParams()
-  const [groupData, setGroupData] = useState(null)
-  const addMembers = useAddMembers(groupId, loadGroupData, groupData?.members)
+  const { groupsData, handleGroupsData, handleProfilesData } = useProfile()
+
+  const addMembers = useAddMembers(groupId, handleGroupsData, groupsData[groupId].members)
   const messaging = useMessaging(groupId)
-  const { handleProfilesData } = useProfile()
 
   const { colorScheme } = useColorScheme()
   const theme = Colors[colorScheme ?? "light"]
 
-  async function loadGroupData() {
-    const response = await getGroupByIdAsync(groupId)
-    if (response !== null) setGroupData(response)
-    else {router.back(); return}
-    messaging.refreshMessages()
-    handleProfilesData(response.members)
-  }
-  useEffect(() => {
-    loadGroupData()
-  }, [groupId])
+  // Runs function every time screen comes to focus.
+  useFocusEffect(
+    useCallback(() => {
+      console.log("\x1b[36m" + "-> from groups [id]:\t" + "\x1b[0m", groupId)
+      handleGroupsData([groupId])
+      messaging.refreshMessages()
+      handleProfilesData(groupsData[groupId].members)
+    }, [])
+  )
+
   // loading screen if data not yet loaded, needs better error handling
-  if(!groupData) return <LoadingScreen/>
+  if(groupsData == null || groupsData[groupId] == null) return <LoadingScreen/>
 
   return (
     <ThemedView className="flex-1" safeArea>
@@ -55,11 +54,11 @@ const GroupWithId = () => {
         border-b border-lightText dark:border-darkText pb-2 pt-2 bg-lightSurface dark:bg-darkSurface
       ">
         <Avatar
-          username={groupData.name}
+          username={groupsData[groupId].name}
           size={40}
-          imageUrl={groupData.avatar}
+          imageUrl={groupsData[groupId]?.avatar}
         />
-        <ThemedText variant="large">{groupData.name}</ThemedText>
+        <ThemedText variant="large">{groupsData[groupId].name}</ThemedText>
         <Spacer className="w-[48%]"/>
         <Pressable
           className="active:opacity-60"

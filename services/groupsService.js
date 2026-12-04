@@ -1,5 +1,6 @@
 import { db } from '../lib/firebase'
-import { addDoc, collection, serverTimestamp, query, where, getDocs, doc, updateDoc, arrayUnion, getDoc, orderBy, startAt, endAt } from 'firebase/firestore'
+import { readGroupsDataCacheAsync, updateGroupsDataCacheAsync } from '../lib/caching'
+import { addDoc, collection, serverTimestamp, query, where, getDocs, doc, updateDoc, arrayUnion, getDoc, orderBy, startAt, endAt, documentId } from 'firebase/firestore'
 
 /**
  * @typedef GroupPreviewData
@@ -7,12 +8,6 @@ import { addDoc, collection, serverTimestamp, query, where, getDocs, doc, update
  * @property {string} name
  * @property {string} avatar
  * @property {LastActivityData} lastActivity
- * 
- * @typedef LastActivityData
- * @property {string} senderId
- * @property {string} type
- * @property {string} content
- * @property {import("firebase/firestore").Timestamp} createdAt
  */
 
 /**
@@ -32,27 +27,81 @@ export async function createGroupAsync(uid, groupName) {
 }
 
 /**
- * - Fetches groups with preview data for user ID, used in ProfileContext // update for cache, unfinished
- * @param {string} uid
- * @returns {Promise<GroupPreviewData[]>}
+ * @typedef LastActivityData
+ * @property {string} senderId
+ * @property {string} type
+ * @property {string} content
+ * @property {Date} createdAt
  */
-export async function getGroupsForUserAsync(uid) {
-  try {
-    console.log("DB read")
-    console.log("groupsService\t:\treading for GroupPreviewData[]")
-    const q = query(collection(db, "groups"), where("members", "array-contains", uid))
-    const qSnap = await getDocs(q)
-    const groups = qSnap.docs.map((doc) => ({
-      id: doc.id,
-      name: doc.data().name,
-      avatar: doc.data().avatar,
-      lastActivity: doc.data().lastActivity
-    }))
-    return groups
-  } catch (error) {
-    console.log("ERROR \t fetching groups: ", error)
+
+/**
+ * @typedef GroupDataCached
+ * @property {number} updatedAt
+ * @property {string} name
+ * @property {string[]} members
+ * @property {string} createdBy
+ * @property {Date} createdAt
+ * @property {LastActivityData} lastActivity
+ */
+
+/**
+ * - Reads cache-first, updates from db if needed, used in ProfileContext.
+ * @param {string[]} groupIds groupIds for groups to check for updates.
+ * @returns {Promise<Object.<string, GroupDataCached>>} GroupDataCached for sent groupIds with their ids as keys.
+ */
+export async function getGroupsDataAsync(groupIds = []) {
+  console.log("\x1b[92m" + "groupsService - getGroupsDataAsync() start" + "\x1b[0m")
+  if (!Array.isArray(groupIds)) groupIds = []
+  const groupsDataCache = await readGroupsDataCacheAsync()
+  let needUpdates = []
+  // If cache is not nullish
+  if (groupsDataCache != null) {
+    const timeNow = Date.now()
+    for (const [groupId, groupData] of Object.entries(groupsDataCache)) {
+      if (timeNow - groupData.updatedAt > 3600000) {
+        needUpdates.push(groupId)
+      }
+    }
+    groupIds.forEach((id) => {
+      if (!(id in groupsDataCache)) {
+        needUpdates.push(id)
+      }
+    })
   }
-  return []
+  // If cache is nullish and groupIds isn't empty, need updates for all received ids
+  else if (groupsDataCache == null && groupIds.length > 0) {
+    console.log("\x1b[33m" + "groupsService\t:\tcache empty, updating..." + "\x1b[0m")
+    needUpdates = groupIds
+  }
+  // Else cache is nullish and groupIds is empty, return {}
+  else {
+    console.log("\x1b[4;31m" + "groupsService - groupsData == {}" + "\x1b[0m")
+    return {}
+  }
+  if (needUpdates.length > 0) {
+    console.log("\x1b[4;33m" + 'groupsService - "groups" from DB read:'+ "\x1b[0m\t", needUpdates)
+    const q = query(collection(db, "groups"), where(documentId(), "in", [...new Set(needUpdates)]))
+    const qSnap = await getDocs(q)
+    const data = Object.fromEntries(
+      qSnap.docs.map(doc => [doc.id , {
+        updatedAt: Date.now(),
+        name: doc.data().name,
+        members: doc.data().members,
+        createdBy: doc.data().createdBy,
+        createdAt: doc.data().createdAt.toDate(),
+        lastActivity: {
+          ...doc.data().lastActivity,
+          createdAt: doc.data().lastActivity?.createdAt?.toDate()
+        }
+      }])
+    )
+    await updateGroupsDataCacheAsync(data)
+    // @ts-ignore never null here istg
+    return readGroupsDataCacheAsync()
+  }
+  console.log("\x1b[4;92m" + "groupsService - no groupsData updated, returning existing cache" + "\x1b[0m")
+  // @ts-ignore never null here istg
+  return groupsDataCache
 }
 
 /**

@@ -1,14 +1,14 @@
 import { db } from '../lib/firebase'
-import { query, where, documentId, collection, getDocs} from 'firebase/firestore'
 import { readProfilesDataCacheAsync, updateProfilesDataCacheAsync } from '../lib/caching'
+import { query, where, documentId, collection, getDocs} from 'firebase/firestore'
 
 /**
- * - Returns other users' ProfileData, reads cache-first, updates from db if needed, used in ProfileContext
- * @param {string[]} [uids]
- * @returns {Promise<Object.<string, import('../lib/caching').ProfileDataCached>>}
+ * Reads cache-first, updates from db if needed, used in ProfileContext.
+ * @param {string[]} [uids] uids of profiles to check for updates.
+ * @returns {Promise<Object.<string, import('../lib/caching').ProfileDataCached>>} Returns other users' ProfileDataCached with their uids as keys.
  */
 export async function getProfilesDataAsync(uids) {
-  console.log("AS read")
+  console.log("\x1b[94m" + "storageService - getProfilesDataAsync() start" + "\x1b[0m")
   const profilesDataCache = await readProfilesDataCacheAsync()
   // Check if uids is not nullish and not an empty array
   if (uids != null && uids.length !== 0) {
@@ -19,8 +19,7 @@ export async function getProfilesDataAsync(uids) {
       || Date.now() - profilesDataCache[uid].updatedAt > 3600000
     )
     if (needUpdates.length > 0) {
-      console.log("DB read")
-      console.log("storageService\t:\tprofilesData update | needUpdates.length: ", needUpdates.length)
+      console.log("\x1b[4;33m" + 'storageService - "profiles" from DB read:\t' + "\x1b[0m", needUpdates)
       const q = query(collection(db, "profiles"), where(documentId(), "in", needUpdates))
       const qSnap = await getDocs(q)
       const data = Object.fromEntries(
@@ -36,11 +35,11 @@ export async function getProfilesDataAsync(uids) {
     }
   }
   if (profilesDataCache != null) {
-    console.log("storageService\t:\tno profilesData update")
+    console.log("\x1b[4;94m" + "storageService - no profilesData updated, returning existing cache" + "\x1b[0m")
     return profilesDataCache
   }
   else {
-    console.log("storageService\t:\tprofilesData == {}")
+    console.log("\x1b[4;31m" + "storageService - profilesData == {}" + "\x1b[0m")
     return {}
   }
 }

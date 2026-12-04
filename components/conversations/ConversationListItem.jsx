@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native'
 import ThemedText from '../ThemedText'
 import Avatar from '../Avatar'
-import { formatTimestampForMessages } from '../../utils/formatter'
+import { formatDateForMessages } from '../../utils/formatter'
 
 /**
  * One item row
@@ -30,7 +30,7 @@ const ConversationListItem = ({ onPress, item, type, profiles, rowHeight, select
     if (item.lastActivity.type === "message") return (
       <View className="w-full flex-row justify-between items-center">
         <ThemedText className="w-[60%]" numberOfLines={1} ellipsizeMode="tail">{username + ": " + item.lastActivity.content}</ThemedText>
-        <ThemedText className="mr-1">{formatTimestampForMessages(item.lastActivity.createdAt)}</ThemedText>
+        <ThemedText className="mr-1">{formatDateForMessages(item.lastActivity.createdAt)}</ThemedText>
       </View>
     )
     else return (

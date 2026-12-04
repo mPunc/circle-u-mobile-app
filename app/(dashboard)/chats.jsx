@@ -6,7 +6,7 @@ import Spacer from '../../components/Spacer'
 
 // temp for testing
 import ThemedButton from '../../components/ThemedButton'
-import { removeProfilesDataCacheAsync } from '../../lib/caching'
+import { removeCacheAsync, wipeCacheAsync } from '../../lib/caching'
 
 const Chats = () => {
   return (
@@ -16,8 +16,18 @@ const Chats = () => {
       <Spacer/>
 
       <ThemedButton
-        label="Clear Usernames Cache"
-        onPress={removeProfilesDataCacheAsync}
+        label="Clear profilesData cache"
+        onPress={() => removeCacheAsync("profilesData")}
+      />
+
+      <ThemedButton
+        label="Clear groupsData cache"
+        onPress={() => removeCacheAsync("groupsData")}
+      />
+
+      <ThemedButton
+        label="Wipe cache"
+        onPress={wipeCacheAsync}
       />
       
     </ThemedView>

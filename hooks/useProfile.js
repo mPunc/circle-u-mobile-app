@@ -6,10 +6,11 @@ import { ProfileContext } from '../contexts/ProfileContext'
  * @returns {{
  * profile: import("../services/profileService").ProfileData,
  * editProfile: (data: object) => Promise<void>,
- * groups: import("../services/groupsService").GroupPreviewData[],
- * loadGroups: () => Promise<void>,
- * profilesData: Object.<string, import('../lib/caching').ProfileDataCached>
- * handleProfilesData: (uid: string[]) => Promise<void>
+ * groupsData: Object.<string, import("../services/groupsService").GroupDataCached>,
+ * handleGroupsData: (ids: string[] = []) => Promise<void>,
+ * profilesData: Object.<string, import('../lib/caching').ProfileDataCached>,
+ * handleProfilesData: (uids: string[] = []) => Promise<void>,
+ * formatGroupsDataForConversationList: () => import('../services/groupsService').GroupPreviewData[],
  * }}
  */
 export function useProfile() {

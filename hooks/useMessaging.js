@@ -11,13 +11,15 @@ const useMessaging = (groupId) => {
 
   const [messageDraft, setMessageDraft] = useState("")
 
+  // add loader for better UX
   async function handleSendMessage() {
-    if (messageDraft.trim().length === 0) return
     const success = await sendMessageForGroupAsync(user.uid, groupId, messageDraft)
     if (success) {
       setMessageDraft("")
       refreshMessages()
+      return true
     }
+    else return false
   }
 
   const [messages, setMessages] = useState(new Array)

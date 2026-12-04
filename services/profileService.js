@@ -7,6 +7,7 @@ import { doc, getDoc, runTransaction } from 'firebase/firestore'
  * @property {string} [username]
  * @property {string} [displayName]
  * @property {string} [avatar]
+ * @property {string[]} [groupIds]
  */
 
 /**
