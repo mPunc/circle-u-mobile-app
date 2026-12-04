@@ -11,7 +11,7 @@ import ConversationList from '../conversations/ConversationList'
  * @param {boolean} props.visible
  * @param {string} props.targetUsername
  * @param {import('react').Dispatch<import('react').SetStateAction<string>>} props.setTargetUsername
- * @param {never[]} props.foundMembers
+ * @param {import('../../hooks/useProfile').PreviewData[]} props.foundMembers
  * @param {() => void} props.onSearch
  * @param {string[]} props.membersToAdd
  * @param {(item: string) => void} props.onSelectMember
@@ -73,12 +73,12 @@ const AddMembersModal = ({
 
         <ConversationList
           data={foundMembers}
-          onItemPress={(item) => onSelectMember(item.uid)}
+          onItemPress={(item) => onSelectMember(item.id)}
           type="dm"
           className="mt-2 px-5"
           rowHeight="h-14"
           selectMultiRows={true}
-          selectedCondition={(item) => membersToAdd.includes(item.uid)}
+          selectedCondition={(item) => membersToAdd.includes(item.id)}
         />
 
         <Pressable

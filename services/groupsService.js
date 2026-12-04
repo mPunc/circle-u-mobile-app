@@ -3,14 +3,6 @@ import { readGroupsDataCacheAsync, updateGroupsDataCacheAsync } from '../lib/cac
 import { addDoc, collection, serverTimestamp, query, where, getDocs, doc, updateDoc, arrayUnion, getDoc, orderBy, startAt, endAt, documentId } from 'firebase/firestore'
 
 /**
- * @typedef GroupPreviewData
- * @property {string} id
- * @property {string} name
- * @property {string} avatar
- * @property {LastActivityData} lastActivity
- */
-
-/**
  * - Creates a simple group, used in groups/create // unfinished
  * @param {string} uid 
  * @param {string} groupName 
@@ -42,6 +34,7 @@ export async function createGroupAsync(uid, groupName) {
  * @property {string} createdBy
  * @property {Date} createdAt
  * @property {LastActivityData} lastActivity
+ * @property {string} [avatar]
  */
 
 /**
@@ -125,7 +118,7 @@ export async function getGroupByIdAsync(id) {
  * Returns array of {uid, username} or null, can exclude uids, used in useAddMembers()
  * @param {string} username
  * @param {string[] | null} [exclude]
- * @returns {Promise<{uid: string, username: string}[] | null>}
+ * @returns {Promise<import('../hooks/useProfile').PreviewData[] | null>}
  */
 export async function searchForMembersByUsernameAsync(username, exclude = null) {
   try {
@@ -139,10 +132,11 @@ export async function searchForMembersByUsernameAsync(username, exclude = null) 
     // set for filtering
     const excludeUids = new Set(exclude)
     const foundUsers = qSnap.docs.map((doc) => ({
-      uid: doc.id,
-      username: doc.get("username")
+      id: doc.id,
+      name: doc.get("username"),
+      avatar: doc.get("avatar")
     }))
-    .filter((user) => !excludeUids.has(user.uid))
+    .filter((user) => !excludeUids.has(user.id))
     return foundUsers
   } catch (error) {
     console.log("ERROR \t searching for members: ", error)

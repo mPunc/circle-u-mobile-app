@@ -20,6 +20,7 @@ import MessageComposer from '../../../components/conversations/MessageComposer'
 import MessageFeed from '../../../components/conversations/MessageFeed'
 
 const GroupWithId = () => {
+  /** @type {{ id: string }} */
   const { id: groupId } = useLocalSearchParams()
   const { groupsData, handleGroupsData, handleProfilesData } = useProfile()
 

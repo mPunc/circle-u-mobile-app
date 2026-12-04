@@ -4,10 +4,10 @@ import Avatar from '../Avatar'
 import { formatDateForMessages } from '../../utils/formatter'
 
 /**
- * One item row
+ * - One item row in ConversationList
  * @param {Object} props
  * @param {(item: Object) => void} props.onPress
- * @param {import('./ConversationList').ConversationData|import("../../services/groupsService").GroupPreviewData} props.item
+ * @param {import('../../hooks/useProfile').PreviewData} props.item
  * @param {"group" | "dm"} props.type
  * @param {Object.<string, import('../../lib/caching').ProfileDataCached>} props.profiles
  * @param {string} props.rowHeight
@@ -16,11 +16,6 @@ import { formatDateForMessages } from '../../utils/formatter'
  */
 const ConversationListItem = ({ onPress, item, type, profiles, rowHeight, selectableRows, selectedCondition }) => {
   const isSelected = selectableRows ? selectedCondition() : false
-
-  let conversationName = ""
-  if (type === "group") conversationName = item.name ?? ""
-  // @ts-ignore
-  else if (type === "dm") conversationName = item.username ?? ""
 
   const avatarSize = type === "dm" ? 40 : 48
 
@@ -49,9 +44,9 @@ const ConversationListItem = ({ onPress, item, type, profiles, rowHeight, select
         ${isSelected ? "bg-lightAccent dark:bg-darkAccent" : "bg-lightSurface dark:bg-darkSurface"}
       `}
     >
-      <Avatar username={conversationName} size={avatarSize} imageUrl={item.avatar}/>
+      <Avatar username={item.name} size={avatarSize} imageUrl={item.avatar}/>
       <View className="flex-1 items-start justify-center">
-        <ThemedText className="font-semibold" variant="large">{conversationName}</ThemedText>
+        <ThemedText className="font-semibold" variant="large">{item.name}</ThemedText>
         {type === "group" && <ActivityRow/>}
       </View>
     </Pressable>

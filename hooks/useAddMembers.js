@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { searchForMembersByUsernameAsync, addMembersToGroupAsync } from '../services/groupsService'
 
 /**
- * Returns functions and variables for searching and adding members from a modal
- * @param {string} groupId
- * @param {() => void | null} onSuccess
- * @param {string[] | null} [existingMembers]
+ * - Returns functions and variables for searching and adding members from a modal
+ * @param {string} groupId which group to add to
+ * @param {() => *} [onSuccess] what happens on succes, can be undefined
+ * @param {string[] | null} [existingMembers] excludes them from search
  */
 const useAddMembers = (groupId, onSuccess, existingMembers = null) => {
   const [visible, setVisible] = useState(false)

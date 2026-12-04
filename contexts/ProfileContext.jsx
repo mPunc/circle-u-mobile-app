@@ -18,6 +18,10 @@ export function ProfileProvider({ children }) {
   const [profilesData, setProfilesData] = useState({})
   const { user } = useUser()
 
+  /**
+   * - Updates profile date for current user
+   * @param {Object} data object to send to write in db
+   */
   async function editProfile(data) {
     try {
       await editProfileAsync(user.uid, data)
@@ -60,8 +64,8 @@ export function ProfileProvider({ children }) {
   }
 
   /**
-   * - Formats groupsData to GroupPreviewData[], use with ConversationList
-   * @returns {import('../services/groupsService').GroupPreviewData[]}
+   * - Formats groupsData to PreviewData[], use with ConversationList
+   * @returns {import('../hooks/useProfile').PreviewData[]}
    */
   function formatGroupsDataForConversationList() {
     return Object.entries(groupsData).map((groupData) => ({
