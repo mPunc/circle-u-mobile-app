@@ -22,16 +22,19 @@ import { readGroupsDataCacheAsync, updateGroupsDataCacheAsync } from '../lib/cac
  */
 
 /**
- * Reads cache-first, updates from db if needed, used in ProfileContext
- * @param {string[]} groupIds groupIds for groups to check for updates.
- * @returns {Promise<Object.<string, GroupData>>} GroupDataCached for sent groupIds with their ids as keys.
+ * Returns fully updated groupsData. Reads cache-first. Checks and updates from database for existing "groupsData".
+ * Adds new properties to "groupsData" in cache for any new given groupId as a key, matching "groups" collection in database. For ProfileContext.
+ * @param {string[]} groupIds check for updates for ids
+ * @returns {Promise<Object.<string, GroupData>>} updated groupData
  */
 export async function getGroupsDataAsync(groupIds = []) {
+  try {
   console.log("\x1b[92m" + "groupsService - getGroupsDataAsync() start" + "\x1b[0m")
   if (!Array.isArray(groupIds)) groupIds = []
   const groupsDataCache = await readGroupsDataCacheAsync()
   let needUpdates = []
-  // If cache is not nullish
+
+  // If cache is not nullish, check if any in existing cache need updates, then check if recieved groupIds exist in cache storage, fill needUpdates
   if (groupsDataCache != null) {
     const timeNow = Date.now()
     for (const [groupId, groupData] of Object.entries(groupsDataCache)) {
@@ -44,27 +47,36 @@ export async function getGroupsDataAsync(groupIds = []) {
         needUpdates.push(id)
       }
     })
+    // If none need update
+    if (needUpdates.length === 0) {
+      console.log("\x1b[4;92m" + "groupsService - no groupsData updated, returning existing cache" + "\x1b[0m")
+      return groupsDataCache
+    }
   }
-  // If cache is nullish and groupIds isn't empty, need updates for all received ids
-  else if (groupsDataCache == null && groupIds.length > 0) {
+  // Else cache is nullish, check if groupIds !== [], needUpdates = groupIds
+  else if (groupIds.length > 0) {
     console.log("\x1b[33m" + "groupsService\t:\tcache empty, updating..." + "\x1b[0m")
     needUpdates = groupIds
   }
-  // Else cache is nullish and groupIds is empty, return {}
+  // Else cache is nullish and groupIds === [], return {}
   else {
     console.log("\x1b[4;31m" + "groupsService - groupsData == {}" + "\x1b[0m")
     return {}
   }
-  if (needUpdates.length > 0) {
-    console.log("\x1b[4;33m" + 'groupsRepo - "groups" read from DB:'+ "\x1b[0m\t", needUpdates)
-    const data = await readGroupsDataRepoAsync(needUpdates)
-    await updateGroupsDataCacheAsync(data)
-    // adjust this thingy, merge the Objects and stuff
-    return readGroupsDataCacheAsync()
+
+  // needUpdates !== []
+  console.log("\x1b[4;33m" + 'groupsRepo - "groups" read from DB:'+ "\x1b[0m\t", needUpdates)
+  const data = await readGroupsDataRepoAsync(needUpdates)
+  updateGroupsDataCacheAsync(data)
+  return Object.assign(groupsDataCache ?? {}, data)
+  } catch (error) {
+    console.log("\x1b[4;31m" + "groupsService - Something went wrong, please try again." + "\x1b[0m")
+    // error handling
+    return {}
   }
-  console.log("\x1b[4;92m" + "groupsService - no groupsData updated, returning existing cache" + "\x1b[0m")
-  return groupsDataCache
 }
+
+// checked line
 
 /**
  * - Creates a simple group, used in groups/create // unfinished

@@ -10,12 +10,12 @@ import ThemedView from '../../../components/ThemedView'
 import ConversationList from '../../../components/conversations/ConversationList'
 
 const Groups = () => {
-  const { profile, handleGroupsData, profilesData, formatGroupsDataForConversationList } = useProfile()
+  const { profile, refreshGroupsData, profilesData, formatGroupsDataForConversationList } = useProfile()
 
   // Runs function every time screen comes to focus.
   useFocusEffect(
     useCallback(() => {
-      handleGroupsData(profile.groupIds)
+      refreshGroupsData(profile.groupIds)
     }, [])
   )
 

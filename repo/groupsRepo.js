@@ -2,13 +2,15 @@ import { db } from "../lib/firebase"
 import { query, collection, where, documentId, getDocs } from "firebase/firestore"
 
 /**
- * Reads from firestore database for given array of groupIds
- * @param {string[]} groupIds groupIds for groups to read from firestore
+ * Reads "groups" from firestore database for given array of groupIds.
+ * @param {string[]} groupIds for "groups" in firestore
  * @returns {Promise<Object.<string, import("../services/groupsService").GroupData>>}
  */
 export async function readGroupsDataRepoAsync(groupIds) {
   const q = query(collection(db, "groups"), where(documentId(), "in", [...new Set(groupIds)]))
+
   const qSnap = await getDocs(q)
+
   const dataObject = Object.fromEntries(
     qSnap.docs.map(doc => {
       const data = doc.data()
@@ -25,6 +27,7 @@ export async function readGroupsDataRepoAsync(groupIds) {
       }]
     })
   )
+
   return dataObject
 }
 

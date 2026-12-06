@@ -44,11 +44,11 @@ export function ProfileProvider({ children }) {
     setProfilesData(refreshedProfilesData)
   }
   /**
-   * - Handles groupsData, reads, updates for given id array
+   * Refreshes groupsData, stores new [ids] in cache.
    * @param {string[]} [ids]
    */
-  async function handleGroupsData(ids) {
-    console.log("\x1b[36m" + "## ProfileContext - handleGroupsData ids: " + "\x1b[0m", ids)
+  async function refreshGroupsData(ids) {
+    console.log("\x1b[36m" + "## ProfileContext - refreshGroupsData ids: " + "\x1b[0m", ids)
     const refreshedGroupData = await getGroupsDataAsync(ids)
     setGroupsData(refreshedGroupData)
   }
@@ -79,14 +79,14 @@ export function ProfileProvider({ children }) {
   useEffect(() => {
     if (!!user) {
       loadProfile()
-      handleGroupsData()
+      refreshGroupsData()
       handleProfilesData()
     } else {
       setProfile({})
     }
   }, [user])
   return (
-    <ProfileContext.Provider value={{ profile, editProfile, groupsData, handleGroupsData, profilesData, handleProfilesData, formatGroupsDataForConversationList }}>
+    <ProfileContext.Provider value={{ profile, editProfile, groupsData, refreshGroupsData, profilesData, handleProfilesData, formatGroupsDataForConversationList }}>
       {children}
     </ProfileContext.Provider>
   )

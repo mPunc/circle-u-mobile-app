@@ -1,6 +1,4 @@
-// formatter for timestamps and similar
-
-import { Timestamp } from "firebase/firestore"
+// formatter for Dates
 
 /**
  * - Returns string for messages.

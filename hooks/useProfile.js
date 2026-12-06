@@ -15,7 +15,7 @@ import { ProfileContext } from '../contexts/ProfileContext'
  * profile: import('../services/profileService').ProfileData,
  * editProfile: (data: object) => Promise<void>,
  * groupsData: Object.<string, import('../services/groupsService').GroupData>,
- * handleGroupsData: (ids: string[] = []) => Promise<void>,
+ * refreshGroupsData: (ids: string[] = []) => Promise<void>,
  * profilesData: Object.<string, import('../lib/caching').ProfileDataCached>,
  * handleProfilesData: (uids: string[] = []) => Promise<void>,
  * formatGroupsDataForConversationList: () => PreviewData[],

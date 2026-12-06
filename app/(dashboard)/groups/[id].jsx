@@ -22,9 +22,9 @@ import MessageFeed from '../../../components/conversations/MessageFeed'
 const GroupWithId = () => {
   /** @type {{ id: string }} */
   const { id: groupId } = useLocalSearchParams()
-  const { groupsData, handleGroupsData, handleProfilesData } = useProfile()
+  const { groupsData, refreshGroupsData, handleProfilesData } = useProfile()
 
-  const addMembers = useAddMembers(groupId, handleGroupsData, groupsData[groupId].members)
+  const addMembers = useAddMembers(groupId, refreshGroupsData, groupsData[groupId].members)
   const messaging = useMessaging(groupId)
 
   const { colorScheme } = useColorScheme()
@@ -34,7 +34,7 @@ const GroupWithId = () => {
   useFocusEffect(
     useCallback(() => {
       console.log("\x1b[36m" + "-> from groups [id]:\t" + "\x1b[0m", groupId)
-      handleGroupsData([groupId])
+      refreshGroupsData([groupId])
       messaging.refreshMessages()
       handleProfilesData(groupsData[groupId].members)
     }, [])
