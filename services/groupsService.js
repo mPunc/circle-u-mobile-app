@@ -1,25 +1,20 @@
 import { db } from '../lib/firebase'
+import { addDoc, collection, serverTimestamp, query, getDocs, doc, updateDoc, arrayUnion, orderBy, startAt, endAt } from 'firebase/firestore'
+
+import { readGroupsDataRepoAsync } from '../repo/groupsRepo'
 import { readGroupsDataCacheAsync, updateGroupsDataCacheAsync } from '../lib/caching'
-import { addDoc, collection, serverTimestamp, query, where, getDocs, doc, updateDoc, arrayUnion, getDoc, orderBy, startAt, endAt, documentId } from 'firebase/firestore'
 
 /**
- * - Creates a simple group, used in groups/create // unfinished
- * @param {string} uid 
- * @param {string} groupName 
- */
-export async function createGroupAsync(uid, groupName) {
-  const groupColl = collection(db, "groups")
-  await addDoc(groupColl, {
-    name: groupName,
-    createdBy: uid,
-    createdAt: serverTimestamp(),
-    members: [uid],
-    lastActivity: {}
-  })
-}
-
-/**
- * @typedef LastActivityData
+ * @typedef GroupData
+ * @property {number} updatedAt
+ * @property {string} name
+ * @property {string[]} members
+ * @property {string} createdBy
+ * @property {Date} createdAt
+ * @property {LastActivity} lastActivity
+ * @property {string} [avatar]
+ * 
+ * @typedef LastActivity
  * @property {string} senderId
  * @property {string} type
  * @property {string} content
@@ -27,20 +22,9 @@ export async function createGroupAsync(uid, groupName) {
  */
 
 /**
- * @typedef GroupDataCached
- * @property {number} updatedAt
- * @property {string} name
- * @property {string[]} members
- * @property {string} createdBy
- * @property {Date} createdAt
- * @property {LastActivityData} lastActivity
- * @property {string} [avatar]
- */
-
-/**
- * - Reads cache-first, updates from db if needed, used in ProfileContext.
+ * Reads cache-first, updates from db if needed, used in ProfileContext
  * @param {string[]} groupIds groupIds for groups to check for updates.
- * @returns {Promise<Object.<string, GroupDataCached>>} GroupDataCached for sent groupIds with their ids as keys.
+ * @returns {Promise<Object.<string, GroupData>>} GroupDataCached for sent groupIds with their ids as keys.
  */
 export async function getGroupsDataAsync(groupIds = []) {
   console.log("\x1b[92m" + "groupsService - getGroupsDataAsync() start" + "\x1b[0m")
@@ -72,46 +56,30 @@ export async function getGroupsDataAsync(groupIds = []) {
     return {}
   }
   if (needUpdates.length > 0) {
-    console.log("\x1b[4;33m" + 'groupsService - "groups" from DB read:'+ "\x1b[0m\t", needUpdates)
-    const q = query(collection(db, "groups"), where(documentId(), "in", [...new Set(needUpdates)]))
-    const qSnap = await getDocs(q)
-    const data = Object.fromEntries(
-      qSnap.docs.map(doc => [doc.id , {
-        updatedAt: Date.now(),
-        name: doc.data().name,
-        members: doc.data().members,
-        createdBy: doc.data().createdBy,
-        createdAt: doc.data().createdAt.toDate(),
-        lastActivity: {
-          ...doc.data().lastActivity,
-          createdAt: doc.data().lastActivity?.createdAt?.toDate()
-        }
-      }])
-    )
+    console.log("\x1b[4;33m" + 'groupsRepo - "groups" read from DB:'+ "\x1b[0m\t", needUpdates)
+    const data = await readGroupsDataRepoAsync(needUpdates)
     await updateGroupsDataCacheAsync(data)
-    // @ts-ignore never null here istg
+    // adjust this thingy, merge the Objects and stuff
     return readGroupsDataCacheAsync()
   }
   console.log("\x1b[4;92m" + "groupsService - no groupsData updated, returning existing cache" + "\x1b[0m")
-  // @ts-ignore never null here istg
   return groupsDataCache
 }
 
 /**
- * Fetches single group data by id, used in groups/[id] dynamic route
- * @param {string} id
- * @returns {Promise<Object | null>}
+ * - Creates a simple group, used in groups/create // unfinished
+ * @param {string} uid 
+ * @param {string} groupName 
  */
-export async function getGroupByIdAsync(id) {
-  try {
-    console.log("groupsService\t:\tReading group data from DB for id == ", id)
-    const groupRef = doc(db, "groups", id)
-    const groupSnap = await getDoc(groupRef)
-    if (groupSnap.exists()) return groupSnap.data()
-  } catch (error) {
-    console.log("ERROR \t fetching group data: ", error)
-  }
-  return null
+export async function createGroupAsync(uid, groupName) {
+  const groupColl = collection(db, "groups")
+  await addDoc(groupColl, {
+    name: groupName,
+    createdBy: uid,
+    createdAt: serverTimestamp(),
+    members: [uid],
+    lastActivity: {}
+  })
 }
 
 /**

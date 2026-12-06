@@ -6,7 +6,7 @@ import { ProfileContext } from '../contexts/ProfileContext'
  * @property {string} id
  * @property {string} name
  * @property {string} [avatar]
- * @property {import('../services/groupsService').LastActivityData} [lastActivity]
+ * @property {import('../services/groupsService').LastActivity} [lastActivity]
  */
 
 /**
@@ -14,7 +14,7 @@ import { ProfileContext } from '../contexts/ProfileContext'
  * @returns {{
  * profile: import('../services/profileService').ProfileData,
  * editProfile: (data: object) => Promise<void>,
- * groupsData: Object.<string, import('../services/groupsService').GroupDataCached>,
+ * groupsData: Object.<string, import('../services/groupsService').GroupData>,
  * handleGroupsData: (ids: string[] = []) => Promise<void>,
  * profilesData: Object.<string, import('../lib/caching').ProfileDataCached>,
  * handleProfilesData: (uids: string[] = []) => Promise<void>,
